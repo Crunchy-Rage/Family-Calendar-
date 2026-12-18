@@ -1,0 +1,2 @@
+# Let normal users set the screen backlight so the Family Calendar's night mode can dim it.
+SUBSYSTEM=="backlight", RUN+="/bin/chmod 0666 /sys/class/backlight/%k/brightness /sys/class/backlight/%k/bl_power"

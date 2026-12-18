@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Family Calendar</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-light">
+  <header id="bar">
+    <div class="nav">
+      <button id="prev" class="btn icon" aria-label="Previous">&#8249;</button>
+      <button id="today" class="btn">Today</button>
+      <button id="next" class="btn icon" aria-label="Next">&#8250;</button>
+    </div>
+    <h1 id="title"></h1>
+    <div class="seg" role="tablist">
+      <button data-view="day" class="btn">Day</button>
+      <button data-view="week" class="btn">Week</button>
+      <button data-view="month" class="btn">Month</button>
+    </div>
+    <button id="clock" class="clock" aria-label="Info"></button>
+  </header>
+  <main id="main"></main>
+  <div id="info" class="info hidden"></div>
+  <div id="night" class="night hidden"></div>
+  <script src="/static/icons.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

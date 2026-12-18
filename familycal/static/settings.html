@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Calendar · Settings</title>
+<link rel="stylesheet" href="/static/settings.css">
+</head>
+<body>
+<header class="top">
+  <h1>Family Calendar Settings</h1>
+  <div id="syncinfo" class="muted"></div>
+</header>
+
+<main>
+  <section>
+    <h2>Calendars</h2>
+    <p class="help">In Google Calendar on a computer: open <b>Settings</b>, pick the calendar on the left,
+      scroll to <b>Integrate calendar</b> and copy the <b>Secret address in iCal format</b>
+      (ends in <code>basic.ics</code>). Paste one per calendar below. The color here is used when no tag rule matches.</p>
+    <div id="calendars"></div>
+    <button class="add" id="addCal">+ Add calendar</button>
+  </section>
+
+  <section>
+    <h2>Tag colors</h2>
+    <p class="help">Rules are checked from top to bottom and the first match wins. Matching ignores upper/lower case.
+      <br><b>Starts with</b>: “Johnny” colors “Johnny soccer” and “Johnny’s party”.
+      <b>Contains</b>: the text appears anywhere in the title.
+      <b>Calendar</b>: everything from the calendar with that name.
+      <br>“Hide” removes the matched name from the title on screen (“Johnny: Dentist” shows as “Dentist”).</p>
+    <div id="tags"></div>
+    <button class="add" id="addTag">+ Add tag rule</button>
+    <div class="tester">
+      <label>Try a title <input id="testTitle" placeholder="e.g. Johnny soccer practice"></label>
+      <label>From calendar <select id="testCal"></select></label>
+      <div id="testOut" class="testout"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Display</h2>
+    <div class="grid">
+      <label>Week starts on <select data-k="display.week_start">
+        <option value="sunday">Sunday</option><option value="monday">Monday</option></select></label>
+      <label>Time format <select data-k="display.time_format">
+        <option value="12h">12-hour (3:30 PM)</option><option value="24h">24-hour (15:30)</option></select></label>
+      <label>Temperature <select data-k="display.temp_unit">
+        <option value="F">°F (mph, inches)</option><option value="C">°C (km/h, mm)</option></select></label>
+      <label>Home view <select data-k="display.default_view">
+        <option value="week">Week</option><option value="month">Month</option><option value="day">Day</option></select></label>
+      <label>Go back to home view after <span class="unit"><input type="number" min="1" max="120" data-k="display.idle_minutes"> minutes without a touch</span></label>
+      <label>Theme <select data-k="display.theme">
+        <option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Color for untagged events with no calendar color <input type="color" data-k="display.default_event_color"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Night mode</h2>
+    <div class="grid">
+      <label class="check"><input type="checkbox" data-k="night.enabled"> Turn on night mode</label>
+      <label>From <input type="time" data-k="night.start"></label>
+      <label>Until <input type="time" data-k="night.end"></label>
+      <label>At night the screen should <select data-k="night.mode">
+        <option value="off">Turn off (touch to wake)</option><option value="dim">Dim</option></select></label>
+      <label>Dim brightness <span class="unit"><input type="number" min="1" max="100" data-k="night.dim_level"> %</span></label>
+      <label>Daytime brightness <span class="unit"><input type="number" min="5" max="100" data-k="night.day_level"> %</span></label>
+      <label>A touch at night wakes it for <span class="unit"><input type="number" min="1" max="60" data-k="night.wake_minutes"> minutes</span></label>
+    </div>
+    <p class="help" id="blnote"></p>
+  </section>
+
+  <section>
+    <h2>Weather location</h2>
+    <div class="row">
+      <input id="locq" placeholder="City or ZIP code">
+      <button id="locsearch" type="button">Search</button>
+    </div>
+    <div id="locresults"></div>
+    <div class="grid">
+      <label>Name <input data-k="location.name"></label>
+      <label>Latitude <input data-k="location.latitude" inputmode="decimal"></label>
+      <label>Longitude <input data-k="location.longitude" inputmode="decimal"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Refresh</h2>
+    <div class="grid">
+      <label>Check calendars every <span class="unit"><input type="number" min="1" max="1440" data-k="refresh.calendar_minutes"> minutes</span></label>
+      <label>Check weather every <span class="unit"><input type="number" min="10" max="1440" data-k="refresh.weather_minutes"> minutes</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Settings password</h2>
+    <p class="help">Optional. Anyone on your Wi-Fi can open this page; a password keeps your secret calendar
+      addresses private. When the browser asks, leave the username blank (or type anything).</p>
+    <label>Password <input type="password" data-k="security.settings_password" autocomplete="new-password"></label>
+  </section>
+</main>
+
+<footer class="savebar">
+  <span id="msg"></span>
+  <button id="syncnow" type="button" class="secondary">Sync now</button>
+  <button id="save" type="button">Save</button>
+</footer>
+<script src="/static/settings.js"></script>
+</body>
+</html>
