@@ -148,6 +148,29 @@
   $("testTitle").oninput = runTest;
   $("testCal").onchange = runTest;
 
+  // ---- seasonal months -------------------------------------------------------
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August",
+                     "September", "October", "November", "December"];
+  function renderMonths() {
+    var box = $("months");
+    box.innerHTML = "";
+    MONTH_NAMES.forEach(function (name, i) {
+      var m = i + 1, t = Seasonal.theme(m), on = cfg.display.seasonal_months.indexOf(m) >= 0;
+      var lab = document.createElement("label");
+      lab.className = "check month";
+      lab.innerHTML = '<input type="checkbox"' + (on ? " checked" : "") + ">" +
+        Seasonal.motif(t.icon[0], t.icon[1], 22) + "<span><b>" + name + "</b><br><small>" + esc(t.name) + "</small></span>" +
+        '<i class="swatch" style="background:' + t.stripe + '"></i>';
+      lab.querySelector("input").onchange = function (e) {
+        var list = cfg.display.seasonal_months.filter(function (x) { return x !== m; });
+        if (e.target.checked) list.push(m);
+        cfg.display.seasonal_months = list.sort(function (a, b) { return a - b; });
+        changed();
+      };
+      box.appendChild(lab);
+    });
+  }
+
   // ---- location search ------------------------------------------------------
   $("locsearch").onclick = function () {
     var q = $("locq").value.trim();
@@ -200,7 +223,7 @@
   };
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-  function renderAll() { bindFields(); renderCalendars(); renderTags(); refreshTestCals(); }
+  function renderAll() { bindFields(); renderCalendars(); renderTags(); refreshTestCals(); renderMonths(); }
 
   api("/api/config").then(function (c) { cfg = c; renderAll(); loadStatus(); })
     .catch(function (e) { msg("Could not load settings: " + e.message, true); });

@@ -168,3 +168,10 @@ def test_config_rev_bumps_on_save(client):
     cfg["display"]["time_format"] = "24h"
     client.put("/api/config", json=cfg)
     assert client.get("/api/state").get_json()["config_rev"] == rev + 1
+
+
+def test_seasonal_settings():
+    d = normalize({})["display"]
+    assert d["seasonal"] is True and d["holidays"] is True and d["seasonal_months"] == list(range(1, 13))
+    d = normalize({"display": {"seasonal": False, "seasonal_months": [12, 7, 7, 13, "6", "x"]}})["display"]
+    assert d["seasonal"] is False and d["seasonal_months"] == [6, 7, 12]

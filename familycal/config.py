@@ -37,6 +37,9 @@ DEFAULTS = {
         "idle_minutes": 3,
         "theme": "light",            # light | dark
         "default_event_color": "#9aa5b1",
+        "seasonal": True,            # monthly themes (Christmas in December, ...)
+        "seasonal_months": list(range(1, 13)),
+        "holidays": True,            # small icons on holidays
     },
     "night": {
         "enabled": True,
@@ -135,6 +138,10 @@ def normalize(raw):
         "idle_minutes": _int(rd.get("idle_minutes"), 1, 120, dd["idle_minutes"]),
         "theme": _choice(rd.get("theme"), ("light", "dark"), dd["theme"]),
         "default_event_color": _color(rd.get("default_event_color"), dd["default_event_color"]),
+        "seasonal": bool(rd.get("seasonal", dd["seasonal"])),
+        "seasonal_months": sorted({int(m) for m in rd.get("seasonal_months", dd["seasonal_months"])
+                                   if str(m).isdigit() and 1 <= int(m) <= 12}),
+        "holidays": bool(rd.get("holidays", dd["holidays"])),
     }
 
     rn = raw.get("night", {}) or {}

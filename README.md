@@ -13,6 +13,9 @@ weather forecast.
 - **Tag colors**: e.g. titles starting with "Johnny" are light blue, "Brittney" pink. Rules can
   also match text anywhere in the title, or a whole calendar.
 - **Night mode**: turns the screen off (or dims it) on a schedule; touch to wake it briefly.
+- **Monthly themes**: Christmas in December, 4th of July in July, Pride in June, Halloween in
+  October and a theme for every other month, plus icons on holidays. They can be turned off,
+  as a whole or month by month.
 - **Settings** are a web page you open on your phone or computer. The Pi screen stays a clean calendar.
 
 Calendars are read using Google's *secret iCal address*, so nothing needs a Google Cloud
@@ -85,6 +88,26 @@ title** to show "Johnny: Dentist" as just "Dentist" (the color already says who 
 Events that match no rule use their calendar's color. Use the **Try a title** box to check
 your rules.
 
+### Monthly themes
+
+Each month has its own colors, a stripe under the top bar, small icons beside the title and a
+faint pattern behind the calendar. The theme follows the month you're looking at, so swiping
+ahead to July shows the July theme. Holidays (New Year's, Valentine's, St. Patrick's, Easter,
+Mother's/Father's Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Halloween,
+Thanksgiving, Christmas Eve/Day, New Year's Eve) get an icon on their day. In **Seasonal
+themes** in settings you can switch off all themes, single months, or the holiday icons.
+
+| Month | Theme | Month | Theme |
+|---|---|---|---|
+| January | Winter & New Year | July | 4th of July |
+| February | Valentine's | August | Summer |
+| March | St. Patrick's | September | Back to school |
+| April | Spring | October | Halloween |
+| May | May flowers | November | Autumn & Thanksgiving |
+| June | Pride | December | Christmas |
+
+The themes live in `familycal/static/themes.js` if you want to change colors or add your own.
+
 ## Day-to-day
 
 - **Update** after pulling new code: `cd ~/family-calendar && git pull && ./deploy/install.sh`.
@@ -118,6 +141,6 @@ Open <http://localhost:8080> in a browser window sized 800×480 to see what the 
 
 Layout: `familycal/` is the Python server (Flask + waitress). `calendars.py` fetches and
 expands the iCal feeds (including repeating events), `tags.py` holds the color rules,
-`weather.py` talks to Open-Meteo, `display.py` handles night mode and the backlight. The
+`weather.py` talks to Open-Meteo, `display.py` handles night mode and the backlight, `static/themes.js` holds the monthly themes and holidays. The
 pages are plain HTML/JS in `familycal/static/` with no build step. `deploy/` holds the Pi
 install script, service and kiosk launcher.

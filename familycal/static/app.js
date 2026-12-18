@@ -113,15 +113,27 @@
 
   // ---- rendering -------------------------------------------------------------
   function render() {
-    document.body.className = "theme-" + (S.display.theme || "light") + " view-" + S.view;
+    var dark = S.display.theme === "dark";
+    document.body.className = "theme-" + (dark ? "dark" : "light") + " view-" + S.view;
+    var month = themeMonth(), months = S.display.seasonal_months || [];
+    Seasonal.apply(S.display.seasonal !== false && months.indexOf(month) >= 0 ? month : null, dark);
     var btns = document.querySelectorAll(".seg button");
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].dataset.view === S.view);
-    $("title").textContent = titleText();
+    var t = document.body.classList.contains("seasonal") && Seasonal.theme(themeMonth());
+    var ic = t ? Seasonal.motif(t.icon[0], t.icon[1], 26) : "";
+    $("title").innerHTML = ic + '<span class="ttext">' + esc(titleText()) + "</span>" + ic;
     if (S.view === "week") renderWeek();
     else if (S.view === "month") renderMonth();
     else renderDay();
     renderClock();
   }
+
+  // The month whose theme is shown: the middle of the week in week view.
+  function themeMonth() {
+    var d = S.view === "week" ? addDays(weekStart(S.anchor), 3) : S.anchor;
+    return d.getMonth() + 1;
+  }
+  function holiday(d) { return S.display.holidays === false ? null : Seasonal.holiday(d); }
 
   function titleText() {
     var a = S.anchor;
@@ -150,7 +162,10 @@
       var d = addDays(start, i), w = wxDay(d), evs = eventsOn(d);
       var cls = "wcol" + (sameDay(d, t) ? " today" : "") + (d < t ? " past" : "");
       html += '<section class="' + cls + '" data-day="' + iso(d) + '">';
-      html += '<div class="whead" data-goto="' + iso(d) + '"><div class="wname">' +
+      var hol = holiday(d);
+      html += '<div class="whead" data-goto="' + iso(d) + '">' +
+              (hol ? '<div class="hol" title="' + esc(hol.name) + '">' + Seasonal.holidayIcon(hol, 24) + "</div>" : "") +
+              '<div class="wname">' +
               DAY_NAMES[d.getDay()].slice(0, 3) + '</div><div class="wnum">' + d.getDate() + "</div>";
       if (w) {
         html += '<div class="wwx">' + weatherIcon(w.icon, true, 26) + '<span class="hi">' + deg(w.high) +
@@ -180,7 +195,9 @@
       var d = addDays(g.start, c), evs = eventsOn(d);
       var cls = "mcell" + (d.getMonth() !== S.anchor.getMonth() ? " other" : "") +
                 (sameDay(d, t) ? " today" : "") + (d < t ? " past" : "");
-      html += '<div class="' + cls + '" data-goto="' + iso(d) + '"><div class="mnum">' + d.getDate() + "</div>";
+      var mh = holiday(d);
+      html += '<div class="' + cls + '" data-goto="' + iso(d) + '"><div class="mnum">' + d.getDate() +
+              (mh ? Seasonal.holidayIcon(mh, 15) : "") + "</div>";
       var show = evs.length > cap ? cap - 1 : evs.length;
       for (var k = 0; k < show; k++) {
         html += '<div class="mchip" ' + chipStyle(evs[k]) + ">" + esc(evs[k].display_title) + "</div>";
@@ -214,6 +231,8 @@
       html += '<div class="nowx">' + esc(S.weatherError || "No forecast for this day yet") + "</div>";
     }
     html += '</aside><div class="devents">';
+    var dh = holiday(d);
+    if (dh) html += '<div class="holiday">' + Seasonal.holidayIcon(dh, 30) + "<span>" + esc(dh.name) + "</span></div>";
     if (!evs.length) html += '<div class="nothing">Nothing scheduled</div>';
     evs.forEach(function (e) {
       html += '<article class="card' + (isOver(e) ? " over" : "") + (S.focusEvent === e.id ? " focus" : "") +

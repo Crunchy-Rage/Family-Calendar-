@@ -57,6 +57,17 @@
   </section>
 
   <section>
+    <h2>Seasonal themes</h2>
+    <p class="help">Decorates the calendar to match the month you're looking at: Christmas in December,
+      4th of July in July, Pride in June, and so on. Untick any month to use the plain look for it.</p>
+    <div class="grid">
+      <label class="check"><input type="checkbox" data-k="display.seasonal"> Use monthly themes</label>
+      <label class="check"><input type="checkbox" data-k="display.holidays"> Show holiday icons (Christmas, Halloween, …)</label>
+    </div>
+    <div id="months" class="months"></div>
+  </section>
+
+  <section>
     <h2>Night mode</h2>
     <div class="grid">
       <label class="check"><input type="checkbox" data-k="night.enabled"> Turn on night mode</label>
@@ -106,6 +117,7 @@
   <button id="syncnow" type="button" class="secondary">Sync now</button>
   <button id="save" type="button">Save</button>
 </footer>
+<script src="/static/themes.js"></script>
 <script src="/static/settings.js"></script>
 </body>
 </html>
