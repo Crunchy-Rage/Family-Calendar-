@@ -57,6 +57,16 @@ fi
 EOF
 fi
 
+if ! ls /dev/dri/card* >/dev/null 2>&1; then
+  echo
+  echo "WARNING: the Pi's KMS graphics driver isn't loaded (/dev/dri is missing), so the"
+  echo "kiosk can't start. Edit /boot/firmware/config.txt: under [all], make sure"
+  echo "'dtoverlay=vc4-kms-v3d' is present and not commented out, and remove any"
+  echo "'dtoverlay=vc4-fkms-v3d' or 'dtoverlay=rpi-backlight' lines. Current settings:"
+  grep -nE '^\s*#?\s*(dtoverlay|display_auto_detect|ignore_lcd|lcd_rotate|display_lcd_rotate)|^\[' \
+    /boot/firmware/config.txt 2>/dev/null | sed 's/^/    /'
+fi
+
 IP="$(hostname -I | awk '{print $1}')"
 echo
 echo "Done! Reboot to start the kiosk:  sudo reboot"

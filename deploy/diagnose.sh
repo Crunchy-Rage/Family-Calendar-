@@ -33,5 +33,11 @@ section "Display"
 ls -l /dev/dri/ 2>&1; id
 ls /sys/class/backlight/ 2>&1
 
+section "Boot display settings"
+grep -nE '^\s*#?\s*(dtoverlay|dtparam|display_|ignore_lcd|lcd_|gpu_mem|max_framebuffers|disable_fw_kms)|^\[' \
+  /boot/firmware/config.txt 2>/dev/null
+echo "--- cmdline.txt:"; cat /boot/firmware/cmdline.txt 2>/dev/null
+lsmod | grep -E '^(vc4|drm|panel|rpi_backlight)' || echo "(no vc4/drm kernel modules loaded)"
+
 section "Kiosk log (last 60 lines)"
 tail -n 60 ~/.cache/familycal-kiosk.log 2>/dev/null || echo "NO KIOSK LOG: kiosk.sh has never run (auto-login didn't start it)"

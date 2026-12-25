@@ -23,6 +23,16 @@ for _ in $(seq 1 120); do
 done
 curl -fs -o /dev/null "$URL" && say "Server is up." || say "WARNING: server not answering; starting anyway (check: journalctl -u familycal)"
 
+# cage needs the Pi's KMS graphics driver (/dev/dri). Without it, explain how to fix it.
+if ! ls /dev/dri/card* >/dev/null 2>&1; then
+  say "ERROR: the graphics driver (KMS) is not loaded: /dev/dri is missing, so the"
+  say "       calendar can't be shown. In /boot/firmware/config.txt, under [all], make sure"
+  say "       'dtoverlay=vc4-kms-v3d' is present and not commented out, and remove any"
+  say "       'dtoverlay=vc4-fkms-v3d' or 'dtoverlay=rpi-backlight' lines. Then reboot."
+  say "       (Also check /boot/firmware/cmdline.txt doesn't contain 'nomodeset'.)"
+  until ls /dev/dri/card* >/dev/null 2>&1; do sleep 30; done
+fi
+
 PROFILE_DIR="$HOME/.cache/familycal-chromium"
 # Chromium complains about "did not shut down correctly" after a power cut; clear it.
 sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' \
