@@ -35,9 +35,8 @@ You need a Raspberry Pi 3B+ (or newer), the DSI touchscreen, and a microSD card.
    ```
    dtoverlay=vc4-kms-dsi-7inch
    ```
-   Upside down? Add `display_lcd_rotate=2` or, with KMS, append
-   `video=DSI-1:800x480@60,rotate=180` to `/boot/firmware/cmdline.txt` (touch may also need
-   rotating; see your screen's documentation).
+   Upside down or sideways? Fix the calendar itself in **Settings → Display → Screen rotation**
+   once it's installed (see [Screen orientation](#screen-orientation)).
 3. **Check the time zone** is right: `timedatectl` (change with `sudo raspi-config` →
    Localisation Options). Events are shown in the Pi's time zone.
 4. **Install** over SSH:
@@ -118,7 +117,28 @@ The themes live in `familycal/static/themes.js` if you want to change colors or 
 - **Exit the kiosk** for maintenance: SSH in and run `sudo systemctl stop getty@tty1` (or just
   work over SSH; the kiosk doesn't need to stop).
 
+## Screen orientation
+
+Depending on the case, the screen can come up upside down or sideways.
+
+- **The calendar:** open the settings page on your phone and pick **Display → Screen rotation**
+  (*Upside down (180°)* is the usual one). The calendar is rotated in the browser, so touches
+  are rotated with it; nothing else needs changing.
+- **The boot text and console (optional):** add this to the end of the single line in
+  `/boot/firmware/cmdline.txt` (a space before it) and reboot:
+  ```
+  video=DSI-1:800x480@60,rotate=180
+  ```
+  If the calendar is upside down again after that, set Screen rotation back to *Normal*.
+
 ## Troubleshooting
+
+- **Screen goes black right after installing, or after a reboot at night:** that's night mode
+  (default 10 PM–6 AM, screen off). Touch the screen to wake it, or change the hours in
+  settings. Night mode only switches the screen off while the calendar is actually on screen,
+  so if the kiosk isn't running you'll see the console instead of a black screen.
+- **Calendar doesn't appear on the screen:** check `~/.cache/familycal-kiosk.log` for errors
+  from the browser, and `journalctl -u familycal -n 50` for the server.
 
 - **"Sync issue" under the clock**: tap the clock to see which calendar failed. "HTTP 404"
   usually means the secret address was reset in Google; copy it again.

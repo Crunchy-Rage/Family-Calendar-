@@ -1,7 +1,10 @@
 """Run the Family Calendar server:  python -m familycal [--port 8080] [--demo]"""
 
 import argparse
+import atexit
 import logging
+import signal
+import sys
 
 
 def main():
@@ -17,6 +20,9 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     from .app import create_app
     app = create_app(config_path=args.config, demo=args.demo)
+    # Never leave the screen dark when the server stops or restarts.
+    atexit.register(app.extensions["familycal"]["night"].restore)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     if args.dev:
         app.run(host=args.host, port=args.port, debug=True, use_reloader=False)
     else:

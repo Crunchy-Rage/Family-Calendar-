@@ -60,7 +60,17 @@ class NightController:
         self.config_store = config_store
         self.backlight = backlight or Backlight()
         self.wake_until = 0
+        self.kiosk_seen = 0   # last time the on-screen calendar page checked in
         self._lock = threading.Lock()
+
+    def kiosk_alive(self):
+        """The calendar page polls every 20 s. If it hasn't for 90 s, it isn't on
+        screen (still booting, or the browser crashed) and nothing could catch a
+        touch to wake the screen, so night mode must not turn the backlight off."""
+        return time.time() - self.kiosk_seen < 90
+
+    def kiosk_checked_in(self):
+        self.kiosk_seen = time.time()
 
     def state(self, now=None):
         cfg = self.config_store.get()["night"]
@@ -80,9 +90,14 @@ class NightController:
     def apply(self):
         cfg = self.config_store.get()["night"]
         s = self.state()
-        if not s["night"] or s["awake"]:
+        if not s["night"] or s["awake"] or not self.kiosk_alive():
             self.backlight.set_percent(cfg["day_level"])
         elif cfg["mode"] == "dim":
             self.backlight.set_percent(cfg["dim_level"])
         else:
             self.backlight.set_percent(0)
+
+    def restore(self):
+        """Turn the screen back on (used when the server stops)."""
+        self.backlight.last = None
+        self.backlight.set_percent(self.config_store.get()["night"]["day_level"])

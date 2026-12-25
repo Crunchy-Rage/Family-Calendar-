@@ -33,7 +33,8 @@
       var v = get(el.dataset.k);
       if (el.type === "checkbox") el.checked = !!v; else el.value = v == null ? "" : v;
       el.oninput = el.onchange = function () {
-        var val = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
+        var val = el.type === "checkbox" ? el.checked
+          : (el.type === "number" || el.dataset.num) ? Number(el.value) : el.value;
         set(el.dataset.k, val); changed();
       };
     });

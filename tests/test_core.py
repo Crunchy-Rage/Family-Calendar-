@@ -175,3 +175,34 @@ def test_seasonal_settings():
     assert d["seasonal"] is True and d["holidays"] is True and d["seasonal_months"] == list(range(1, 13))
     d = normalize({"display": {"seasonal": False, "seasonal_months": [12, 7, 7, 13, "6", "x"]}})["display"]
     assert d["seasonal"] is False and d["seasonal_months"] == [6, 7, 12]
+
+
+def test_rotation_setting():
+    assert normalize({})["display"]["rotation"] == 0
+    assert normalize({"display": {"rotation": "180"}})["display"]["rotation"] == 180
+    assert normalize({"display": {"rotation": 45}})["display"]["rotation"] == 0
+
+
+class FakeBacklight:
+    available = True
+    last = None
+
+    def set_percent(self, pct):
+        self.last = pct
+
+
+def test_night_keeps_screen_on_until_kiosk_is_showing(tmp_path):
+    from familycal.config import ConfigStore
+    from familycal.display import NightController
+    store = ConfigStore(str(tmp_path / "c.json"))
+    cfg = store.get()
+    cfg["night"].update(start="00:00", end="23:59")
+    store.save(cfg)
+    night = NightController(store, FakeBacklight())
+    night.apply()
+    assert night.backlight.last == 100        # no kiosk yet: stay on
+    night.kiosk_checked_in()
+    night.apply()
+    assert night.backlight.last == 0          # kiosk showing: night mode applies
+    night.restore()
+    assert night.backlight.last == 100

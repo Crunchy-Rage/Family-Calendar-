@@ -113,6 +113,7 @@
 
   // ---- rendering -------------------------------------------------------------
   function render() {
+    document.documentElement.className = "rot-" + (S.display.rotation || 0);
     var dark = S.display.theme === "dark";
     document.body.className = "theme-" + (dark ? "dark" : "light") + " view-" + S.view;
     var month = themeMonth(), months = S.display.seasonal_months || [];
@@ -314,7 +315,7 @@
   }
 
   function poll() {
-    getJSON("/api/state").then(function (st) {
+    getJSON("/api/state" + KIOSK).then(function (st) {
       if (S.serverId && st.server_id !== S.serverId) { location.reload(); return; }
       var wasOffline = S.offline;
       S.serverId = st.server_id; S.offline = false;
@@ -390,8 +391,13 @@
   main.addEventListener("pointerdown", function (e) { touch = { x: e.clientX, y: e.clientY }; });
   main.addEventListener("pointerup", function (e) {
     if (!touch) return;
-    var dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    var vx = e.clientX - touch.x, vy = e.clientY - touch.y, dx = vx, dy = vy;
     touch = null;
+    // Touch positions come in screen coordinates; turn them into the rotated page's.
+    var rot = S.display.rotation || 0;
+    if (rot === 180) { dx = -vx; dy = -vy; }
+    else if (rot === 90) { dx = vy; dy = -vx; }
+    else if (rot === 270) { dx = -vy; dy = vx; }
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipedAt = Date.now(); step(dx < 0 ? 1 : -1); }
   });
   main.addEventListener("pointercancel", function () { touch = null; });
@@ -422,6 +428,8 @@
     if (Date.now() - S.lastActivity > 5000) render();
   }, 60000);
   setInterval(poll, 20000);
+  // Tell the server this page is on screen (only counts from the Pi itself).
+  var KIOSK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "?kiosk=1" : "";
 
   render();
   loadDisplay().then(loadWeather).then(poll).catch(function () { S.offline = true; renderClock(); poll(); });

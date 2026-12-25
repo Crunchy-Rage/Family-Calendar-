@@ -36,6 +36,7 @@ DEFAULTS = {
         "default_view": "week",      # day | week | month
         "idle_minutes": 3,
         "theme": "light",            # light | dark
+        "rotation": 0,               # 0 | 90 | 180 | 270 degrees, for screens mounted upside down/sideways
         "default_event_color": "#9aa5b1",
         "seasonal": True,            # monthly themes (Christmas in December, ...)
         "seasonal_months": list(range(1, 13)),
@@ -137,6 +138,7 @@ def normalize(raw):
         "default_view": _choice(rd.get("default_view"), ("day", "week", "month"), dd["default_view"]),
         "idle_minutes": _int(rd.get("idle_minutes"), 1, 120, dd["idle_minutes"]),
         "theme": _choice(rd.get("theme"), ("light", "dark"), dd["theme"]),
+        "rotation": _choice(_int(rd.get("rotation"), 0, 270, 0), (0, 90, 180, 270), 0),
         "default_event_color": _color(rd.get("default_event_color"), dd["default_event_color"]),
         "seasonal": bool(rd.get("seasonal", dd["seasonal"])),
         "seasonal_months": sorted({int(m) for m in rd.get("seasonal_months", dd["seasonal_months"])

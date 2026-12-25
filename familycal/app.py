@@ -118,6 +118,8 @@ def create_app(config_path=None, demo=False, start_scheduler=True):
     # ---- kiosk API (no secrets here) --------------------------------------
     @app.get("/api/state")
     def api_state():
+        if request.args.get("kiosk") and request.remote_addr in ("127.0.0.1", "::1"):
+            night.kiosk_checked_in()
         return jsonify(server_id=SERVER_ID, config_rev=config.rev, events_rev=calendars.rev,
                        weather_rev=weather.rev, night=night.state(), today=date.today().isoformat())
 
