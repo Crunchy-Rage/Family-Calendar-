@@ -137,8 +137,9 @@ Depending on the case, the screen can come up upside down or sideways.
   (default 10 PM–6 AM, screen off). Touch the screen to wake it, or change the hours in
   settings. Night mode only switches the screen off while the calendar is actually on screen,
   so if the kiosk isn't running you'll see the console instead of a black screen.
-- **Calendar doesn't appear on the screen:** check `~/.cache/familycal-kiosk.log` for errors
-  from the browser, and `journalctl -u familycal -n 50` for the server.
+- **Calendar doesn't appear on the screen:** the kiosk prints its progress and errors on the
+  screen. For the full picture, run `./deploy/diagnose.sh` over SSH; it collects the kiosk log
+  (`~/.cache/familycal-kiosk.log`), the server status and the startup settings in one place.
 
 - **"Sync issue" under the clock**: tap the clock to see which calendar failed. "HTTP 404"
   usually means the secret address was reset in Google; copy it again.

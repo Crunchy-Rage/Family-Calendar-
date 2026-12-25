@@ -1,27 +1,37 @@
 #!/usr/bin/env bash
 # Shows the calendar full screen on the touchscreen using the "cage" kiosk
 # compositor and Chromium. Started from ~/.bash_profile after auto-login on tty1.
+# Progress and errors are printed on the screen and saved to ~/.cache/familycal-kiosk.log.
 PORT="${PORT:-8080}"
 URL="http://localhost:$PORT/"
+LOG="$HOME/.cache/familycal-kiosk.log"
+mkdir -p "$HOME/.cache"
 
-# Wait (up to ~2 minutes) for the calendar server to answer.
+say() { echo "[family calendar] $*"; echo "$(date '+%F %T') $*" >> "$LOG"; }
+
+say "Starting kiosk on $(tty)"
+for prog in cage curl; do
+  command -v "$prog" >/dev/null || say "ERROR: '$prog' is not installed. Run ./deploy/install.sh again."
+done
+CHROMIUM="$(command -v chromium || command -v chromium-browser)"
+[ -n "$CHROMIUM" ] || say "ERROR: Chromium is not installed. Run ./deploy/install.sh again."
+
+say "Waiting for the calendar server at $URL ..."
 for _ in $(seq 1 120); do
   curl -fs -o /dev/null "$URL" && break
   sleep 1
 done
+curl -fs -o /dev/null "$URL" && say "Server is up." || say "WARNING: server not answering; starting anyway (check: journalctl -u familycal)"
 
-CHROMIUM="$(command -v chromium || command -v chromium-browser)"
 PROFILE_DIR="$HOME/.cache/familycal-chromium"
 # Chromium complains about "did not shut down correctly" after a power cut; clear it.
 sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' \
   "$PROFILE_DIR/Default/Preferences" 2>/dev/null || true
 
-LOG="$HOME/.cache/familycal-kiosk.log"
-mkdir -p "$HOME/.cache"
-echo "$(date): starting kiosk ($CHROMIUM)" >> "$LOG"
-
-# Keep restarting if the browser ever exits. Output goes to ~/.cache/familycal-kiosk.log.
+fails=0
 while true; do
+  say "Launching $CHROMIUM in cage"
+  started=$(date +%s)
   cage -d -- "$CHROMIUM" \
     --user-data-dir="$PROFILE_DIR" \
     --kiosk --app="$URL" \
@@ -32,7 +42,16 @@ while true; do
     --overscroll-history-navigation=0 --disable-pinch \
     --check-for-update-interval=31536000 \
     --renderer-process-limit=2 --disk-cache-size=10000000 >> "$LOG" 2>&1
-  echo "$(date): kiosk exited with code $?" >> "$LOG"
+  code=$?
+  say "Kiosk stopped (exit code $code). Last messages:"
+  tail -n 12 "$LOG" | grep -v '^\S* \S* Launching' | sed 's/^/    /'
   tail -n 2000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
-  sleep 3
+  # If it keeps failing straight away, slow down so the error stays readable.
+  if [ $(( $(date +%s) - started )) -lt 30 ]; then fails=$((fails + 1)); else fails=0; fi
+  if [ "$fails" -ge 3 ]; then
+    say "Failed $fails times in a row; retrying in 60 seconds. Details: ~/.cache/familycal-kiosk.log"
+    sleep 60
+  else
+    sleep 3
+  fi
 done
